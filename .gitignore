@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.ruff_cache/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Node / Vite frontend
+frontend-vite/node_modules/
+frontend-vite/dist/
+node_modules/
+dist/
+
+# Runtime artifacts & OS
+*.jsonl
+!evals/golden.jsonl
+*.sqlite
+*.db
+.DS_Store

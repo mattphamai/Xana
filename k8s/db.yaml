@@ -1,0 +1,74 @@
+# Postgres + pgvector for Xana, mirroring docker-compose's db service.
+# The app enables the vector extension idempotently at startup
+# (app/db.py), so no init scripts are needed here.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: xana-db
+  namespace: xana
+type: Opaque
+stringData:
+  POSTGRES_USER: xana
+  POSTGRES_PASSWORD: <redacted>
+  POSTGRES_DB: xana
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: xana-pgdata
+  namespace: xana
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xana-db
+  namespace: xana
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: xana-db
+  template:
+    metadata:
+      labels:
+        app: xana-db
+    spec:
+      containers:
+        - name: db
+          image: pgvector/pgvector:pg17
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: xana-db
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "xana", "-d", "xana"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: pgdata
+          persistentVolumeClaim:
+            claimName: xana-pgdata
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: xana-db
+  namespace: xana
+spec:
+  selector:
+    app: xana-db
+  ports:
+    - port: 5432
+      targetPort: 5432
