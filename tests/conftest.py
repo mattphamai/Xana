@@ -1,4 +1,4 @@
-"""Shared fixtures: a full Xana app wired to fakes — no network, no API
+"""Shared fixtures: a full Inaor app wired to fakes — no network, no API
 keys, no model downloads, no Postgres."""
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ KB_DIR = PROJECT_ROOT / "data" / "sample_kb"
 
 @pytest.fixture(autouse=True)
 def _isolated_audit_env(tmp_path, monkeypatch):
-    monkeypatch.setenv("XANA_AUDIT_LOG", str(tmp_path / "audit.jsonl"))
+    monkeypatch.setenv("INAOR_AUDIT_LOG", str(tmp_path / "audit.jsonl"))
 
 
 @pytest.fixture()

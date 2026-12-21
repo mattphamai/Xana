@@ -1,6 +1,6 @@
 # Plans, upgrades, and downgrades
 
-Xana offers three plans: Free, Pro, and Team. This article covers what each
+Inaor offers three plans: Free, Pro, and Team. This article covers what each
 plan includes and what happens when you change plans mid-cycle.
 
 ## Plan comparison

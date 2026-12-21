@@ -1,11 +1,11 @@
-# The Xana API. Self-contained by default (fake provider) so the
+# The Inaor API. Self-contained by default (fake provider) so the
 # cluster answers offline; for a real engine, set LLM_PROVIDER in the
 # ConfigMap and put the matching key in the Secret, then re-apply.
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: xana-app
-  namespace: xana
+  name: inaor-app
+  namespace: inaor
 data:
   LLM_PROVIDER: "fake"
   LLM_FALLBACKS: ""
@@ -15,8 +15,8 @@ data:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: xana-app
-  namespace: xana
+  name: inaor-app
+  namespace: inaor
 type: Opaque
 stringData:
   GEMINI_API_KEY: ""
@@ -28,34 +28,34 @@ stringData:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: xana-app
-  namespace: xana
+  name: inaor-app
+  namespace: inaor
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: xana-app
+      app: inaor-app
   template:
     metadata:
       labels:
-        app: xana-app
+        app: inaor-app
     spec:
       containers:
         - name: app
           # Built locally and loaded into the cluster
-          # (docker build -t xana-app:latest . && kind load docker-image).
-          image: xana-app:latest
+          # (docker build -t inaor-app:latest . && kind load docker-image).
+          image: inaor-app:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           env:
             - name: DATABASE_URL
-              value: postgresql+psycopg://xana:xana@xana-db:5432/xana
+              value: postgresql+psycopg://inaor:inaor@inaor-db:5432/inaor
           envFrom:
             - configMapRef:
-                name: xana-app
+                name: inaor-app
             - secretRef:
-                name: xana-app
+                name: inaor-app
           readinessProbe:
             httpGet:
               path: /health
@@ -72,11 +72,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: xana-app
-  namespace: xana
+  name: inaor-app
+  namespace: inaor
 spec:
   selector:
-    app: xana-app
+    app: inaor-app
   ports:
     - port: 80
       targetPort: 8000

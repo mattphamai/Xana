@@ -1,1 +1,1 @@
-"""Xana — AI Support Operations Platform."""
+"""Inaor — AI Support Operations Platform."""

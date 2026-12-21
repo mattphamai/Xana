@@ -1,22 +1,22 @@
-# Postgres + pgvector for Xana, mirroring docker-compose's db service.
+# Postgres + pgvector for Inaor, mirroring docker-compose's db service.
 # The app enables the vector extension idempotently at startup
 # (app/db.py), so no init scripts are needed here.
 apiVersion: v1
 kind: Secret
 metadata:
-  name: xana-db
-  namespace: xana
+  name: inaor-db
+  namespace: inaor
 type: Opaque
 stringData:
-  POSTGRES_USER: xana
+  POSTGRES_USER: inaor
   POSTGRES_PASSWORD: <redacted>
-  POSTGRES_DB: xana
+  POSTGRES_DB: inaor
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: xana-pgdata
-  namespace: xana
+  name: inaor-pgdata
+  namespace: inaor
 spec:
   accessModes: ["ReadWriteOnce"]
   resources:
@@ -26,19 +26,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: xana-db
-  namespace: xana
+  name: inaor-db
+  namespace: inaor
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: xana-db
+      app: inaor-db
   template:
     metadata:
       labels:
-        app: xana-db
+        app: inaor-db
     spec:
       containers:
         - name: db
@@ -47,28 +47,28 @@ spec:
             - containerPort: 5432
           envFrom:
             - secretRef:
-                name: xana-db
+                name: inaor-db
           volumeMounts:
             - name: pgdata
               mountPath: /var/lib/postgresql/data
           readinessProbe:
             exec:
-              command: ["pg_isready", "-U", "xana", "-d", "xana"]
+              command: ["pg_isready", "-U", "inaor", "-d", "inaor"]
             initialDelaySeconds: 5
             periodSeconds: 5
       volumes:
         - name: pgdata
           persistentVolumeClaim:
-            claimName: xana-pgdata
+            claimName: inaor-pgdata
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: xana-db
-  namespace: xana
+  name: inaor-db
+  namespace: inaor
 spec:
   selector:
-    app: xana-db
+    app: inaor-db
   ports:
     - port: 5432
       targetPort: 5432

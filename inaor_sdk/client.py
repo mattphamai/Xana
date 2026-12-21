@@ -1,12 +1,12 @@
-"""Typed Python client for the Xana governed agent platform.
+"""Typed Python client for the Inaor governed agent platform.
 
-Built directly on `httpx` (already part of Xana's $0 dependency stack),
+Built directly on `httpx` (already part of Inaor's $0 dependency stack),
 with zero extra runtime dependencies:
 
-    from xana_sdk import XanaClient
+    from inaor_sdk import InaorClient
 
-    with XanaClient("http://localhost:8001", api_key="...", actor="ops-cli") as xana:
-        ans = xana.ask("How do refunds work?")
+    with InaorClient("http://localhost:8001", api_key="...", actor="ops-cli") as inaor:
+        ans = inaor.ask("How do refunds work?")
         if not ans.refused:
             print(ans.answer, ans.citations)
 
@@ -21,8 +21,8 @@ from typing import Any
 import httpx
 
 
-class XanaAPIError(RuntimeError):
-    """Base error raised on non-2xx responses from the Xana API."""
+class InaorAPIError(RuntimeError):
+    """Base error raised on non-2xx responses from the Inaor API."""
 
     def __init__(self, status_code: int, detail: str,
                  trace_id: str | None = None) -> None:
@@ -32,15 +32,15 @@ class XanaAPIError(RuntimeError):
         self.trace_id = trace_id
 
 
-class XanaAuthError(XanaAPIError):
+class InaorAuthError(InaorAPIError):
     """401 Unauthorized (missing or invalid X-API-Key)."""
 
 
-class XanaPermissionError(XanaAPIError):
+class InaorPermissionError(InaorAPIError):
     """403 Forbidden (tool scope violation or blocked action)."""
 
 
-class XanaNotFoundError(XanaAPIError):
+class InaorNotFoundError(InaorAPIError):
     """404 Not Found (unknown pack, trace, eval run, or KB source)."""
 
 
@@ -118,8 +118,8 @@ def _parse_citations(raw: list[dict[str, Any]] | None) -> list[CitationItem]:
     ]
 
 
-class XanaClient:
-    """Small synchronous SDK for Xana's RAG, agent, pack, and governance APIs."""
+class InaorClient:
+    """Small synchronous SDK for Inaor's RAG, agent, pack, and governance APIs."""
 
     def __init__(
         self,
@@ -142,7 +142,7 @@ class XanaClient:
         if self._owns_client:
             self._http.close()
 
-    def __enter__(self) -> "XanaClient":
+    def __enter__(self) -> "InaorClient":
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:
@@ -185,12 +185,12 @@ class XanaClient:
                 detail = resp.text
             resp_tid = resp.headers.get("X-Trace-Id")
             if resp.status_code == 401:
-                raise XanaAuthError(401, str(detail), trace_id=resp_tid)
+                raise InaorAuthError(401, str(detail), trace_id=resp_tid)
             if resp.status_code == 403:
-                raise XanaPermissionError(403, str(detail), trace_id=resp_tid)
+                raise InaorPermissionError(403, str(detail), trace_id=resp_tid)
             if resp.status_code == 404:
-                raise XanaNotFoundError(404, str(detail), trace_id=resp_tid)
-            raise XanaAPIError(resp.status_code, str(detail), trace_id=resp_tid)
+                raise InaorNotFoundError(404, str(detail), trace_id=resp_tid)
+            raise InaorAPIError(resp.status_code, str(detail), trace_id=resp_tid)
         return resp
 
     # -- Core & KB ---------------------------------------------------------

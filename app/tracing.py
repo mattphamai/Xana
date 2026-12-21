@@ -1,6 +1,6 @@
 """End-to-end request tracing — built-in in-memory span trees + optional Langfuse.
 
-Every request through Xana (RAG answers, hybrid search, summarization,
+Every request through Inaor (RAG answers, hybrid search, summarization,
 structured classification, and the support-ops agent loop/graph) produces
 one trace made of nested, timed spans:
 
@@ -300,7 +300,7 @@ class _ActiveTrace:
 
 
 _active_trace: contextvars.ContextVar[_ActiveTrace | None] = (
-    contextvars.ContextVar("xana_active_trace", default=None)
+    contextvars.ContextVar("inaor_active_trace", default=None)
 )
 
 

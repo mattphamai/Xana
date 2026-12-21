@@ -2,8 +2,8 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// The dev server proxies all API routes to the Xana backend (default :8001,
-// matching docker-compose.override.yml so Xana runs isolated on its own ports).
+// The dev server proxies all API routes to the Inaor backend (default :8001,
+// matching docker-compose.override.yml so Inaor runs isolated on its own ports).
 const proxyPaths = [
   "/health",
   "/packs",

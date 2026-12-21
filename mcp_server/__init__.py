@@ -1,1 +1,1 @@
-"""Xana MCP server (stdio) — exposes the knowledge base to MCP clients."""
+"""Inaor MCP server (stdio) — exposes the knowledge base to MCP clients."""

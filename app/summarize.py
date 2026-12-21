@@ -1,5 +1,5 @@
 """Summarization: long documents and ticket threads, condensed by the
-same provider chain as everything else in Xana.
+same provider chain as everything else in Inaor.
 
 Short input is summarized in one call. Long input is split into
 sections, each section summarized, and the section summaries combined

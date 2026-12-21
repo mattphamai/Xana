@@ -314,7 +314,7 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                         </p>
                         <p className="mt-0.5 text-xs text-amber-200/80">
                           Retrieved chunks scored below the pack similarity floor.
-                          Xana declined to synthesize an ungrounded answer.
+                          Inaor declined to synthesize an ungrounded answer.
                         </p>
                       </div>
                     </div>

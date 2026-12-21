@@ -10,8 +10,8 @@ jobs:
     name: Backend Tests (pytest)
     runs-on: ubuntu-latest
     env:
-      XANA_STORE: memory
-      XANA_EMBEDDER: fake
+      INAOR_STORE: memory
+      INAOR_EMBEDDER: fake
       LLM_PROVIDER: fake
       LLM_FALLBACKS: ""
     steps:

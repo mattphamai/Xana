@@ -93,8 +93,8 @@ def test_mcp_scoped_tokens_enforce_read_vs_write(
             "post_support_update", auth_token="tok-ro", mutating=True
         )
 
-    # Via FastMCP tool dispatch using XANA_MCP_CLIENT_TOKEN env var
-    monkeypatch.setenv("XANA_MCP_CLIENT_TOKEN", "tok-ro")
+    # Via FastMCP tool dispatch using INAOR_MCP_CLIENT_TOKEN env var
+    monkeypatch.setenv("INAOR_MCP_CLIENT_TOKEN", "tok-ro")
     draft = asyncio.run(server.call_tool(
         "get_ticket_draft", {"title": "Forgot my password"}
     ))
@@ -107,7 +107,7 @@ def test_mcp_scoped_tokens_enforce_read_vs_write(
     assert slack.recorded_actions == []
 
     # Switching to ops-admin write token allows post_support_update
-    monkeypatch.setenv("XANA_MCP_CLIENT_TOKEN", "tok-rw")
+    monkeypatch.setenv("INAOR_MCP_CLIENT_TOKEN", "tok-rw")
     asyncio.run(server.call_tool(
         "post_support_update", {"text": "Authorized write"}
     ))

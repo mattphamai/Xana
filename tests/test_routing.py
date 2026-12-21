@@ -1,5 +1,5 @@
 """The routing layer: chain order, circuit breaking, rate-limit
-cooldowns, the token budget — and the local-lane proof: Xana runs
+cooldowns, the token budget — and the local-lane proof: Inaor runs
 with Ollama up, and falls through to the hosted lanes when it isn't."""
 import pytest
 
