@@ -1,4 +1,4 @@
-"""Governed domain packs built on the single Inaor platform core."""
+"""Governed domain packs built on the single Inorah platform core."""
 from app.packs.registry import (
     PACK_SPECS,
     DomainPackSpec,

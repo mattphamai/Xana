@@ -1,12 +1,12 @@
-"""Typed Python client for the Inaor governed agent platform.
+"""Typed Python client for the Inorah governed agent platform.
 
-Built directly on `httpx` (already part of Inaor's $0 dependency stack),
+Built directly on `httpx` (already part of Inorah's $0 dependency stack),
 with zero extra runtime dependencies:
 
-    from inaor_sdk import InaorClient
+    from inorah_sdk import InorahClient
 
-    with InaorClient("http://localhost:8001", api_key="...", actor="ops-cli") as inaor:
-        ans = inaor.ask("How do refunds work?")
+    with InorahClient("http://localhost:8001", api_key="...", actor="ops-cli") as inorah:
+        ans = inorah.ask("How do refunds work?")
         if not ans.refused:
             print(ans.answer, ans.citations)
 
@@ -21,8 +21,8 @@ from typing import Any
 import httpx
 
 
-class InaorAPIError(RuntimeError):
-    """Base error raised on non-2xx responses from the Inaor API."""
+class InorahAPIError(RuntimeError):
+    """Base error raised on non-2xx responses from the Inorah API."""
 
     def __init__(self, status_code: int, detail: str,
                  trace_id: str | None = None) -> None:
@@ -32,15 +32,15 @@ class InaorAPIError(RuntimeError):
         self.trace_id = trace_id
 
 
-class InaorAuthError(InaorAPIError):
+class InorahAuthError(InorahAPIError):
     """401 Unauthorized (missing or invalid X-API-Key)."""
 
 
-class InaorPermissionError(InaorAPIError):
+class InorahPermissionError(InorahAPIError):
     """403 Forbidden (tool scope violation or blocked action)."""
 
 
-class InaorNotFoundError(InaorAPIError):
+class InorahNotFoundError(InorahAPIError):
     """404 Not Found (unknown pack, trace, eval run, or KB source)."""
 
 
@@ -118,8 +118,8 @@ def _parse_citations(raw: list[dict[str, Any]] | None) -> list[CitationItem]:
     ]
 
 
-class InaorClient:
-    """Small synchronous SDK for Inaor's RAG, agent, pack, and governance APIs."""
+class InorahClient:
+    """Small synchronous SDK for Inorah's RAG, agent, pack, and governance APIs."""
 
     def __init__(
         self,
@@ -142,7 +142,7 @@ class InaorClient:
         if self._owns_client:
             self._http.close()
 
-    def __enter__(self) -> "InaorClient":
+    def __enter__(self) -> "InorahClient":
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:
@@ -185,12 +185,12 @@ class InaorClient:
                 detail = resp.text
             resp_tid = resp.headers.get("X-Trace-Id")
             if resp.status_code == 401:
-                raise InaorAuthError(401, str(detail), trace_id=resp_tid)
+                raise InorahAuthError(401, str(detail), trace_id=resp_tid)
             if resp.status_code == 403:
-                raise InaorPermissionError(403, str(detail), trace_id=resp_tid)
+                raise InorahPermissionError(403, str(detail), trace_id=resp_tid)
             if resp.status_code == 404:
-                raise InaorNotFoundError(404, str(detail), trace_id=resp_tid)
-            raise InaorAPIError(resp.status_code, str(detail), trace_id=resp_tid)
+                raise InorahNotFoundError(404, str(detail), trace_id=resp_tid)
+            raise InorahAPIError(resp.status_code, str(detail), trace_id=resp_tid)
         return resp
 
     # -- Core & KB ---------------------------------------------------------

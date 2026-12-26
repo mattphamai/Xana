@@ -1,22 +1,22 @@
-# Postgres + pgvector for Inaor, mirroring docker-compose's db service.
+# Postgres + pgvector for Inorah, mirroring docker-compose's db service.
 # The app enables the vector extension idempotently at startup
 # (app/db.py), so no init scripts are needed here.
 apiVersion: v1
 kind: Secret
 metadata:
-  name: inaor-db
-  namespace: inaor
+  name: inorah-db
+  namespace: inorah
 type: Opaque
 stringData:
-  POSTGRES_USER: inaor
+  POSTGRES_USER: inorah
   POSTGRES_PASSWORD: <redacted>
-  POSTGRES_DB: inaor
+  POSTGRES_DB: inorah
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: inaor-pgdata
-  namespace: inaor
+  name: inorah-pgdata
+  namespace: inorah
 spec:
   accessModes: ["ReadWriteOnce"]
   resources:
@@ -26,19 +26,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: inaor-db
-  namespace: inaor
+  name: inorah-db
+  namespace: inorah
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: inaor-db
+      app: inorah-db
   template:
     metadata:
       labels:
-        app: inaor-db
+        app: inorah-db
     spec:
       containers:
         - name: db
@@ -47,28 +47,28 @@ spec:
             - containerPort: 5432
           envFrom:
             - secretRef:
-                name: inaor-db
+                name: inorah-db
           volumeMounts:
             - name: pgdata
               mountPath: /var/lib/postgresql/data
           readinessProbe:
             exec:
-              command: ["pg_isready", "-U", "inaor", "-d", "inaor"]
+              command: ["pg_isready", "-U", "inorah", "-d", "inorah"]
             initialDelaySeconds: 5
             periodSeconds: 5
       volumes:
         - name: pgdata
           persistentVolumeClaim:
-            claimName: inaor-pgdata
+            claimName: inorah-pgdata
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: inaor-db
-  namespace: inaor
+  name: inorah-db
+  namespace: inorah
 spec:
   selector:
-    app: inaor-db
+    app: inorah-db
   ports:
     - port: 5432
       targetPort: 5432

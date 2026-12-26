@@ -1,22 +1,22 @@
-# Inaor — full stack: Postgres+pgvector and the API.
+# Inorah — full stack: Postgres+pgvector and the API.
 #   docker compose up --build
 # API on http://localhost:8000  (docs at /docs), DB on localhost:5432.
 services:
   db:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_USER: inaor
-      POSTGRES_PASSWORD: inaor
-      POSTGRES_DB: inaor
+      POSTGRES_USER: inorah
+      POSTGRES_PASSWORD: inorah
+      POSTGRES_DB: inorah
     ports:
       - "5432:5432"
     volumes:
-      - inaor_pgdata:/var/lib/postgresql/data
+      - inorah_pgdata:/var/lib/postgresql/data
       # Enables the pgvector extension on first start (app/db.py also does
       # this idempotently for non-Docker setups).
       - ./db/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U inaor -d inaor"]
+      test: ["CMD-SHELL", "pg_isready -U inorah -d inorah"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -24,7 +24,7 @@ services:
   app:
     build: .
     environment:
-      DATABASE_URL: postgresql+psycopg://inaor:inaor@db:5432/inaor
+      DATABASE_URL: postgresql+psycopg://inorah:inorah@db:5432/inorah
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_FALLBACKS: ${LLM_FALLBACKS:-gemini,groq}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
@@ -35,9 +35,9 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-4-5}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-gpt-oss:120b}
-      INAOR_API_KEY: ${INAOR_API_KEY:-}
-      INAOR_MCP_API_KEY: ${INAOR_MCP_API_KEY:-}
-      INAOR_MCP_TOKENS: ${INAOR_MCP_TOKENS:-}
+      INORAH_API_KEY: ${INORAH_API_KEY:-}
+      INORAH_MCP_API_KEY: ${INORAH_MCP_API_KEY:-}
+      INORAH_MCP_TOKENS: ${INORAH_MCP_TOKENS:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_REPO: ${GITHUB_REPO:-}
       SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:-}
@@ -62,4 +62,4 @@ services:
       - "host.docker.internal:host-gateway"
 
 volumes:
-  inaor_pgdata:
+  inorah_pgdata:

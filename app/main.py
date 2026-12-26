@@ -1,4 +1,4 @@
-"""Inaor — AI Support Operations Platform (FastAPI app).
+"""Inorah — AI Support Operations Platform (FastAPI app).
 
 Layers:
   1. Knowledge core  — POST /ingest, GET /search   (ingestion + retrieval)
@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import rag, summarize
@@ -173,7 +175,7 @@ def create_app(settings: Settings | None = None,
     settings = settings or Settings.from_env()
 
     if store is None:
-        if os.environ.get("INAOR_STORE", "").lower() == "memory":
+        if os.environ.get("INORAH_STORE", "").lower() == "memory":
             store = InMemoryStore()
         else:
             try:
@@ -182,11 +184,11 @@ def create_app(settings: Settings | None = None,
             except Exception as exc:  # no DB reachable (local dev/tests)
                 log.warning(
                     "Postgres unavailable (%s); falling back to in-memory "
-                    "store. Set INAOR_STORE=memory to silence this.", exc,
+                    "store. Set INORAH_STORE=memory to silence this.", exc,
                 )
                 store = InMemoryStore()
     if embedder is None:
-        embedder = (FakeEmbedder() if os.environ.get("INAOR_EMBEDDER") == "fake"
+        embedder = (FakeEmbedder() if os.environ.get("INORAH_EMBEDDER") == "fake"
                     else get_embedder(settings))
 
     searcher = HybridSearcher(
@@ -233,21 +235,31 @@ def create_app(settings: Settings | None = None,
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        log.info("Inaor starting (provider=%s, chunks=%d)",
+        if (
+            store.count() == 0
+            and not os.environ.get("PYTEST_CURRENT_TEST")
+            and os.path.isdir("data/sample_kb")
+        ):
+            try:
+                ingest_directory(
+                    "data/sample_kb", store, embedder,
+                    settings.chunk_size, settings.chunk_overlap,
+                )
+            except Exception as exc:
+                log.warning("Auto-ingest of data/sample_kb skipped: %s", exc)
+        log.info("Inorah starting (provider=%s, chunks=%d)",
                  settings.llm_provider, store.count())
         yield
 
-    app = FastAPI(title="Inaor — Enterprise AI Governance & Command Center",
+    app = FastAPI(title="Inorah — Enterprise AI Governance & Command Center",
                   version="1.0.0", lifespan=lifespan)
     app.add_middleware(RateLimitMiddleware,
                        limit_per_min=settings.rate_limit_per_min)
-    # The web command center (frontend-vite/, Vite dev server or a static
-    # build) runs on its own origin and calls this API from the browser.
+    # Allow desktop dev servers, LAN iOS/Android devices, and Capacitor native shells.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173",
-                       "http://localhost:4173", "http://127.0.0.1:4173"],
-        allow_methods=["GET", "POST"],
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$|^capacitor://localhost$|^ionic://localhost$",
+        allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["*"],
         expose_headers=["X-Trace-Id", "X-Cache"],
     )
@@ -878,7 +890,7 @@ def create_app(settings: Settings | None = None,
         x_zendesk_webhook_signature: str | None = Header(default=None),
         x_zendesk_webhook_signature_timestamp: str | None = Header(default=None),
     ) -> dict:
-        """Accept a Zendesk v2 ticket webhook payload, run Inaor's governed
+        """Accept a Zendesk v2 ticket webhook payload, run Inorah's governed
         draft/approval workflow, and stage or send a Zendesk ticket update."""
         raw_body = await request.body()
         try:
@@ -917,6 +929,38 @@ def create_app(settings: Settings | None = None,
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    # Serve compiled React/Vite PWA directly from FastAPI so Mac, iOS, and Android
+    # only need a single port (:8001) with zero CORS friction.
+    dist_dir = Path(__file__).resolve().parent.parent / "frontend-vite" / "dist"
+    if (dist_dir / "index.html").is_file():
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="inorah-assets")
+
+        for static_name in (
+            "manifest.json",
+            "sw.js",
+            "icon-192.png",
+            "icon-512.png",
+            "apple-touch-icon.png",
+        ):
+            file_path = dist_dir / static_name
+            if file_path.is_file():
+                def _make_static_handler(fp: Path):
+                    def _serve_file():
+                        return FileResponse(fp)
+                    return _serve_file
+                app.add_api_route(
+                    f"/{static_name}",
+                    _make_static_handler(file_path),
+                    methods=["GET"],
+                    include_in_schema=False,
+                )
+
+        @app.get("/", include_in_schema=False)
+        def serve_spa_root():
+            return FileResponse(dist_dir / "index.html")
 
     return app
 

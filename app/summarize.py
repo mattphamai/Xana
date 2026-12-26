@@ -1,5 +1,5 @@
 """Summarization: long documents and ticket threads, condensed by the
-same provider chain as everything else in Inaor.
+same provider chain as everything else in Inorah.
 
 Short input is summarized in one call. Long input is split into
 sections, each section summarized, and the section summaries combined

@@ -78,16 +78,14 @@ export function GovernanceRail({
     budgetMax > 0 ? Math.min(100, Math.round((tokensUsed / budgetMax) * 100)) : 0;
 
   return (
-    <aside className="flex h-full w-full flex-col gap-4 border-l border-slate-800/90 bg-[#0d1320] p-4 xl:w-[340px] xl:shrink-0">
+    <aside aria-label="Governance telemetry" className="flex h-full w-full flex-col gap-4 border-l border-[var(--line)] bg-[var(--rail)] p-4 xl:w-[340px] xl:shrink-0">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Governance Telemetry
-        </span>
+        <span className="eyebrow">Governance telemetry</span>
         <button
           type="button"
           onClick={onRefreshTelemetry}
-          className="inline-flex items-center gap-1 rounded border border-slate-700/80 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 transition hover:border-slate-600 hover:text-white"
+          className="inline-flex items-center gap-1 rounded border border-[var(--line)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--ink-2)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         >
           <RefreshCw className="h-3 w-3" />
           <span>Sync</span>
@@ -95,15 +93,15 @@ export function GovernanceRail({
       </div>
 
       {/* 1. Tamper-Evident Audit Chain Status */}
-      <div className="rounded-lg border border-slate-800 bg-[#111827] p-3.5">
+      <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3.5">
         <div className="mb-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             {auditVerify?.valid === false ? (
-              <ShieldAlert className="h-4 w-4 text-rose-400" />
+              <ShieldAlert className="h-4 w-4 text-[var(--danger)]" />
             ) : (
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
             )}
-            <h3 className="text-xs font-semibold text-slate-200">
+            <h3 className="text-xs font-semibold text-[var(--ink)]">
               Audit Hash Chain
             </h3>
           </div>
@@ -111,30 +109,30 @@ export function GovernanceRail({
             <span
               className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ${
                 auditVerify.valid
-                  ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border border-rose-500/30 bg-rose-500/10 text-rose-300"
+                  ? "border border-[var(--success-line)] bg-[var(--success-soft)] text-[var(--success)]"
+                  : "border border-rose-500/30 bg-rose-500/10 text-[var(--danger)]"
               }`}
             >
               {auditVerify.valid ? "SHA-256 Valid" : "TAMPERED"}
             </span>
           )}
         </div>
-        <div className="mb-3 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="mb-3 flex items-center justify-between text-[11px] text-[var(--muted)]">
           <span>Verified entries</span>
-          <span className="font-mono text-slate-200">
+          <span className="font-mono text-[var(--ink)]">
             {auditVerify?.checked ?? auditVerify?.entries ?? "—"}
           </span>
         </div>
         {auditVerify?.head_hash && (
-          <div className="mb-3 rounded border border-slate-800 bg-[#0b0f17] px-2 py-1 font-mono text-[10px] text-slate-400">
-            head: <span className="text-slate-300">{auditVerify.head_hash.slice(0, 18)}…</span>
+          <div className="mb-3 rounded border border-[var(--line)] bg-[var(--surface-2)] px-2 py-1 font-mono text-[10px] text-[var(--muted)]">
+            head: <span className="text-[var(--ink-2)]">{auditVerify.head_hash.slice(0, 18)}…</span>
           </div>
         )}
         <button
           type="button"
           onClick={onVerifyAudit}
           disabled={verifying}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[var(--accent-line)] bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:bg-[var(--accent-soft)] disabled:opacity-50"
         >
           {verifying ? (
             <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -146,15 +144,15 @@ export function GovernanceRail({
       </div>
 
       {/* 2. Model Router & Budget */}
-      <div className="rounded-lg border border-slate-800 bg-[#111827] p-3.5">
+      <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3.5">
         <div className="mb-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-sky-400" />
-            <h3 className="text-xs font-semibold text-slate-200">
+            <Cpu className="h-4 w-4 text-[var(--accent)]" />
+            <h3 className="text-xs font-semibold text-[var(--ink)]">
               Model Router &amp; Budget
             </h3>
           </div>
-          <span className="font-mono text-[10px] text-slate-500">
+          <span className="font-mono text-[10px] text-[var(--muted)]">
             {routing ? `${routing.cooldown_seconds}s cd` : "—"}
           </span>
         </div>
@@ -169,7 +167,7 @@ export function GovernanceRail({
               return (
                 <div
                   key={`${name}-${idx}`}
-                  className="flex items-center justify-between rounded border border-slate-800/90 bg-[#0b0f17] px-2.5 py-1.5 text-[11px]"
+                  className="flex items-center justify-between rounded border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px]"
                 >
                   <div className="flex items-center gap-2">
                     <span
@@ -177,18 +175,18 @@ export function GovernanceRail({
                         inCooldown ? "bg-amber-400" : "bg-emerald-400"
                       }`}
                     />
-                    <span className="font-mono font-medium text-slate-200">
+                    <span className="font-mono font-medium text-[var(--ink)]">
                       {name}
                     </span>
                     {idx === 0 && (
-                      <span className="rounded bg-slate-800 px-1 py-0 text-[9px] uppercase text-slate-400">
+                      <span className="rounded bg-[var(--surface-2)] px-1 py-0 text-[9px] uppercase text-[var(--muted)]">
                         primary
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
+                  <div className="flex items-center gap-2 font-mono text-[10px] text-[var(--muted)]">
                     {inCooldown ? (
-                      <span className="inline-flex items-center gap-0.5 text-amber-300">
+                      <span className="inline-flex items-center gap-0.5 text-[var(--warning)]">
                         <AlertTriangle className="h-2.5 w-2.5" />
                         cooldown
                       </span>
@@ -200,23 +198,23 @@ export function GovernanceRail({
               );
             })
           ) : (
-            <p className="text-[11px] text-slate-500">
-              No routing telemetry yet.
+            <p className="rounded-md border border-dashed border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-2 text-[11px] text-[var(--muted)]">
+              No routing telemetry yet. It appears after the first request.
             </p>
           )}
         </div>
 
         {/* Budget Bar */}
-        <div className="mt-3 border-t border-slate-800/80 pt-2.5">
+        <div className="mt-3 border-t border-[var(--line)] pt-2.5">
           <div className="mb-1 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Tokens used</span>
-            <span className="font-mono text-slate-200">
+            <span className="text-[var(--muted)]">Tokens used</span>
+            <span className="font-mono text-[var(--ink)]">
               {tokensUsed.toLocaleString()}
               {budgetMax > 0 ? ` / ${budgetMax.toLocaleString()}` : " (unlimited)"}
             </span>
           </div>
           {budgetMax > 0 && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
               <div
                 className={`h-full rounded-full transition-all ${
                   budgetPct > 85
@@ -233,11 +231,11 @@ export function GovernanceRail({
       </div>
 
       {/* 3. Live Trace Waterfall */}
-      <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-slate-800 bg-[#111827] p-3.5">
+      <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3.5">
         <div className="mb-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-emerald-400" />
-            <h3 className="text-xs font-semibold text-slate-200">
+            <Activity className="h-4 w-4 text-[var(--accent)]" />
+            <h3 className="text-xs font-semibold text-[var(--ink)]">
               Live Trace Waterfall
             </h3>
           </div>
@@ -245,8 +243,8 @@ export function GovernanceRail({
             <span
               className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                 lastCacheStatus === "HIT"
-                  ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border border-slate-700 bg-slate-800 text-slate-300"
+                  ? "border border-[var(--success-line)] bg-[var(--success-soft)] text-[var(--success)]"
+                  : "border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-2)]"
               }`}
             >
               cache {lastCacheStatus}
@@ -255,26 +253,28 @@ export function GovernanceRail({
         </div>
 
         {lastTraceId ? (
-          <div className="mb-2 flex items-center justify-between rounded border border-slate-800 bg-[#0b0f17] px-2 py-1 font-mono text-[10px] text-slate-400">
+          <div className="mb-2 flex items-center justify-between rounded border border-[var(--line)] bg-[var(--surface-2)] px-2 py-1 font-mono text-[10px] text-[var(--muted)]">
             <span className="truncate pr-2" title={lastTraceId}>
               id: {lastTraceId}
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-slate-300">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[var(--ink-2)]">
               <Clock className="h-2.5 w-2.5" />
               {trace ? `${Math.round(trace.duration_ms)} ms` : "…"}
             </span>
           </div>
         ) : (
-          <p className="text-[11px] leading-relaxed text-slate-500">
+          <p className="text-[11px] leading-relaxed text-[var(--muted)]">
             Run a query, research task, voice turn, or governed ticket to
             inspect its nested span waterfall and fallback hops.
           </p>
         )}
 
         {traceLoading ? (
-          <div className="flex items-center gap-2 py-4 text-xs text-slate-400">
-            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-            <span>Loading trace spans…</span>
+          <div className="space-y-2 py-2" aria-label="Loading trace spans">
+            <div className="skeleton h-3.5 w-3/4" />
+            <div className="skeleton h-3.5 w-1/2" />
+            <div className="skeleton h-3.5 w-2/3" />
+            <p className="pt-1 text-[11px] text-[var(--muted)]">Loading trace spans…</p>
           </div>
         ) : flatSpans.length > 0 ? (
           <div className="flex-1 space-y-2 overflow-y-auto pr-1">
@@ -293,25 +293,25 @@ export function GovernanceRail({
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span
                       className={`truncate font-mono ${
-                        isError ? "text-rose-300" : "text-slate-300"
+                        isError ? "text-[var(--danger)]" : "text-[var(--ink-2)]"
                       }`}
                       title={span.name}
                     >
                       {depth > 0 ? "└ " : ""}
                       {span.name}
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] text-slate-400">
+                    <span className="shrink-0 font-mono text-[10px] text-[var(--muted)]">
                       {Math.round(span.duration_ms)} ms
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/80">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
                     <div
                       className={`h-full rounded-full ${
                         isError
                           ? "bg-rose-500"
                           : depth === 0
                             ? "bg-emerald-500"
-                            : "bg-sky-400"
+                            : "bg-[var(--accent)]"
                       }`}
                       style={{ width: `${widthPct}%` }}
                     />

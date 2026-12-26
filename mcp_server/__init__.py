@@ -1,1 +1,1 @@
-"""Inaor MCP server (stdio) — exposes the knowledge base to MCP clients."""
+"""Inorah MCP server (stdio) — exposes the knowledge base to MCP clients."""

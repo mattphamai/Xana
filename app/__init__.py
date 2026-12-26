@@ -1,1 +1,1 @@
-"""Inaor — AI Support Operations Platform."""
+"""Inorah — AI Support Operations Platform."""

@@ -1,11 +1,11 @@
-# The Inaor API. Self-contained by default (fake provider) so the
+# The Inorah API. Self-contained by default (fake provider) so the
 # cluster answers offline; for a real engine, set LLM_PROVIDER in the
 # ConfigMap and put the matching key in the Secret, then re-apply.
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: inaor-app
-  namespace: inaor
+  name: inorah-app
+  namespace: inorah
 data:
   LLM_PROVIDER: "fake"
   LLM_FALLBACKS: ""
@@ -15,8 +15,8 @@ data:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: inaor-app
-  namespace: inaor
+  name: inorah-app
+  namespace: inorah
 type: Opaque
 stringData:
   GEMINI_API_KEY: ""
@@ -28,34 +28,34 @@ stringData:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: inaor-app
-  namespace: inaor
+  name: inorah-app
+  namespace: inorah
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: inaor-app
+      app: inorah-app
   template:
     metadata:
       labels:
-        app: inaor-app
+        app: inorah-app
     spec:
       containers:
         - name: app
           # Built locally and loaded into the cluster
-          # (docker build -t inaor-app:latest . && kind load docker-image).
-          image: inaor-app:latest
+          # (docker build -t inorah-app:latest . && kind load docker-image).
+          image: inorah-app:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           env:
             - name: DATABASE_URL
-              value: postgresql+psycopg://inaor:inaor@inaor-db:5432/inaor
+              value: postgresql+psycopg://inorah:inorah@inorah-db:5432/inorah
           envFrom:
             - configMapRef:
-                name: inaor-app
+                name: inorah-app
             - secretRef:
-                name: inaor-app
+                name: inorah-app
           readinessProbe:
             httpGet:
               path: /health
@@ -72,11 +72,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: inaor-app
-  namespace: inaor
+  name: inorah-app
+  namespace: inorah
 spec:
   selector:
-    app: inaor-app
+    app: inorah-app
   ports:
     - port: 80
       targetPort: 8000

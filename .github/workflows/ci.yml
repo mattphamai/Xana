@@ -10,8 +10,8 @@ jobs:
     name: Backend Tests (pytest)
     runs-on: ubuntu-latest
     env:
-      INAOR_STORE: memory
-      INAOR_EMBEDDER: fake
+      INORAH_STORE: memory
+      INORAH_EMBEDDER: fake
       LLM_PROVIDER: fake
       LLM_FALLBACKS: ""
     steps:

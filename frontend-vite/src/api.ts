@@ -1,4 +1,4 @@
-// Typed client for the Inaor Enterprise AI Governance & Command Center API.
+// Typed client for the Inorah Enterprise AI Governance & Command Center API.
 // Every function calls real backend endpoints in app/main.py — zero mock data.
 
 const API_BASE: string =

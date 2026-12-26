@@ -6,14 +6,14 @@
 Runs the golden questions through the same pipeline as evals.run,
 then grades each answer with DeepEval's FaithfulnessMetric: does every
 claim in the answer trace back to the retrieved context? The judge is
-Inaor's OWN provider chain wrapped as a DeepEval model, so grading
+Inorah's OWN provider chain wrapped as a DeepEval model, so grading
 runs on the opposing engine by default (local answers judged by the
 hosted engine when a key exists, hosted answers judged locally) and
 costs $0. Prints the average score and writes JSON next to the
 homegrown harness results for the README score table.
 
 DeepEval is a heavy dependency tree, so it lives in its own venv
-(.venv-deepeval) and is NOT in requirements.txt; the rest of Inaor
+(.venv-deepeval) and is NOT in requirements.txt; the rest of Inorah
 never imports it.
 """
 from __future__ import annotations
@@ -44,8 +44,8 @@ from deepeval.models import DeepEvalBaseLLM  # noqa: E402
 from deepeval.test_case import LLMTestCase  # noqa: E402
 
 
-class InaorJudge(DeepEvalBaseLLM):
-    """DeepEval model backed by a Inaor provider (single engine)."""
+class InorahJudge(DeepEvalBaseLLM):
+    """DeepEval model backed by an Inorah provider (single engine)."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -120,7 +120,7 @@ def main() -> int:
         golden = golden[: args.limit]
 
     metric = FaithfulnessMetric(threshold=0.5,
-                                model=InaorJudge(judge_settings))
+                                model=InorahJudge(judge_settings))
     scores: list[float] = []
     failures: list[str] = []
     for i, item in enumerate(golden, start=1):

@@ -1,4 +1,4 @@
-"""Retrieval and answer-faithfulness metrics for the Inaor eval harness."""
+"""Retrieval and answer-faithfulness metrics for the Inorah eval harness."""
 from __future__ import annotations
 
 from collections.abc import Iterable

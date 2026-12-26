@@ -1,22 +1,22 @@
-"""Python SDK (`inaor_sdk`): typed client, trace propagation, domain packs,
+"""Python SDK (`inorah_sdk`): typed client, trace propagation, domain packs,
 approval defaults, and typed error hierarchy."""
 import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from inaor_sdk import (
-    InaorAuthError,
-    InaorClient,
-    InaorNotFoundError,
-    InaorPermissionError,
+from inorah_sdk import (
+    InorahAuthError,
+    InorahClient,
+    InorahNotFoundError,
+    InorahPermissionError,
 )
 
 
 def test_sdk_end_to_end_ask_packs_tickets_research_multi_trace_and_audit(
     client,
 ):
-    sdk = InaorClient(actor="sdk-integration", http_client=client)
+    sdk = InorahClient(actor="sdk-integration", http_client=client)
 
     health = sdk.health()
     assert health["status"] == "ok"
@@ -85,15 +85,15 @@ def test_sdk_maps_401_403_and_404_to_typed_exceptions(
     )
     app = create_app(settings=cfg, store=store, embedder=embedder)
     with TestClient(app) as http:
-        bad_auth = InaorClient(api_key="wrong", http_client=http)
-        with pytest.raises(InaorAuthError) as exc_401:
+        bad_auth = InorahClient(api_key="wrong", http_client=http)
+        with pytest.raises(InorahAuthError) as exc_401:
             bad_auth.ask("How do refunds work?")
         assert exc_401.value.status_code == 401
 
-        authed = InaorClient(api_key="sdk-secret", http_client=http)
-        with pytest.raises(InaorNotFoundError):
+        authed = InorahClient(api_key="sdk-secret", http_client=http)
+        with pytest.raises(InorahNotFoundError):
             authed.ask("Question", pack="nonexistent_pack")
 
-        with pytest.raises(InaorPermissionError) as exc_403:
+        with pytest.raises(InorahPermissionError) as exc_403:
             authed.submit_ticket("Refund", "Please refund", approve=True)
         assert exc_403.value.status_code == 403

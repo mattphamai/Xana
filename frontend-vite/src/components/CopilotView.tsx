@@ -57,16 +57,18 @@ function CitationChip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={selected}
+      title={`Inspect citation ${index + 1}: ${citation.source}`}
       className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] transition ${
         selected
-          ? "border-emerald-500/60 bg-emerald-500/20 text-emerald-200"
-          : "border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-600 hover:text-white"
+          ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]"
+          : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-2)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
       }`}
     >
-      <span className="text-emerald-400">[{index + 1}]</span>
+      <span className="text-[var(--accent)]">[{index + 1}]</span>
       <span className="max-w-[160px] truncate">{citation.source}</span>
       {typeof citation.cosine === "number" && (
-        <span className="text-[10px] text-slate-400">
+        <span className="text-[10px] text-[var(--muted)]">
           {citation.cosine.toFixed(2)}
         </span>
       )}
@@ -153,17 +155,18 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
       {/* Section Header + Mode Switcher */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-slate-100">
+          <p className="eyebrow mb-1">Workspace / Copilot</p>
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--ink)]">
             Citation Copilot
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[var(--muted)]">
             Scoped to{" "}
-            <span className="font-medium text-emerald-300">{meta.shortLabel}</span>{" "}
+            <span className="font-medium text-[var(--accent)]">{meta.shortLabel}</span>{" "}
             — grounded RAG with automatic refusal below similarity floor.
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-800 bg-[#0d1320] p-1">
+        <div className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-1">
           {(
             [
               { id: "ask", label: "Grounded Ask", icon: Search },
@@ -178,13 +181,14 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
+                aria-pressed={active}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                   active
-                    ? "bg-slate-800 text-slate-100 shadow-xs"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-xs"
+                    : "text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 ${active ? "text-emerald-400" : ""}`} />
+                <Icon className={`h-3.5 w-3.5 ${active ? "text-[var(--accent)]" : ""}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -193,7 +197,7 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
       </div>
 
       {/* Prompt Composer Card */}
-      <div className="rounded-xl border border-slate-800 bg-[#111827] p-4 shadow-sm">
+      <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div className="flex gap-2">
             <input
@@ -207,12 +211,12 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                     : "Enter a spoken transcript to synthesize a 16 kHz WAV voice response…"
               }
               aria-label="Question"
-              className="flex-1 rounded-lg border border-slate-700/80 bg-[#0b0f17] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/30"
+              className="flex-1 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent-ring)]"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -225,7 +229,7 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
 
           {/* 3 Sample Questions per Domain Pack */}
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <span className="text-[11px] text-slate-500">Try:</span>
+            <span className="text-[11px] text-[var(--muted)]">Try:</span>
             {meta.questions.map((sq) => (
               <button
                 key={sq.label}
@@ -234,8 +238,8 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                 onClick={() => void submitQuestion(sq.question)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition disabled:opacity-50 ${
                   sq.outOfScope
-                    ? "border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
-                    : "border-slate-700/80 bg-slate-900 text-slate-300 hover:border-slate-600 hover:text-white"
+                    ? "border-amber-500/30 bg-amber-500/10 text-[var(--warning)] hover:bg-amber-500/20"
+                    : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
                 }`}
               >
                 {sq.outOfScope && <AlertTriangle className="h-3 w-3" />}
@@ -248,15 +252,23 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
 
       {/* Results Feed */}
       <div className="space-y-4">
-        {entries.length === 0 && (
-          <div className="rounded-xl border border-dashed border-slate-800 bg-[#0d1320]/60 px-6 py-10 text-center">
-            <FileText className="mx-auto mb-2.5 h-6 w-6 text-slate-600" />
-            <p className="text-sm font-medium text-slate-300">
+        {busy && (
+          <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5" aria-label="Waiting for answer">
+            <div className="skeleton mb-3 h-4 w-1/3" />
+            <div className="skeleton mb-2 h-3.5 w-full" />
+            <div className="skeleton h-3.5 w-2/3" />
+            <p className="mt-3 text-[11px] text-[var(--muted)]">Retrieving evidence and composing a grounded answer…</p>
+          </div>
+        )}
+        {entries.length === 0 && !busy && (
+          <div className="rounded-lg border border-dashed border-[var(--line)] bg-[var(--surface-2)] px-6 py-10 text-center">
+            <FileText className="mx-auto mb-2.5 h-6 w-6 text-[var(--muted)]" />
+            <p className="text-sm font-medium text-[var(--ink-2)]">
               No queries run yet in this session
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[var(--muted)]">
               Pick one of the sample prompts above — try the amber{" "}
-              <span className="text-amber-300">Out-of-scope test</span> to see
+              <span className="text-[var(--warning)]">Out-of-scope test</span> to see
               hallucination refusal live.
             </p>
           </div>
@@ -272,68 +284,68 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
           return (
             <article
               key={entry.id}
-              className="rounded-xl border border-slate-800 bg-[#111827] p-5"
+              className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5"
             >
               {/* Meta header */}
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-300">
+                  <span className="rounded border border-[var(--line)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[var(--ink-2)]">
                     {entry.mode}
                   </span>
-                  <span className="rounded border border-slate-800 bg-[#0b0f17] px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+                  <span className="rounded border border-[var(--line)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted)]">
                     {entry.pack}
                   </span>
-                  <h2 className="text-sm font-medium text-slate-100">
+                  <h2 className="text-sm font-medium text-[var(--ink)]">
                     {entry.question}
                   </h2>
                 </div>
                 {payload && (
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400">
+                  <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--muted)]">
                     <span>{payload.provider ?? "—"}</span>
                     {payload.latency_ms != null && (
-                      <span className="text-slate-500">· {payload.latency_ms} ms</span>
+                      <span className="text-[var(--muted)]">· {payload.latency_ms} ms</span>
                     )}
                   </div>
                 )}
               </div>
 
               {entry.error ? (
-                <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-[var(--danger)]">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]" />
                   <span>{entry.error}</span>
                 </div>
               ) : payload ? (
                 <div className="space-y-4">
                   {/* Unmistakable Amber Evidence Refusal Banner */}
                   {payload.refused && (
-                    <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/12 p-3.5 text-amber-200">
-                      <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-amber-400" />
+                    <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/12 p-3.5 text-[var(--warning)]">
+                      <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[var(--warning)]" />
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--warning)]">
                           Refused — insufficient policy evidence
                         </p>
-                        <p className="mt-0.5 text-xs text-amber-200/80">
+                        <p className="mt-0.5 text-xs text-[var(--warning)]">
                           Retrieved chunks scored below the pack similarity floor.
-                          Inaor declined to synthesize an ungrounded answer.
+                          Inorah declined to synthesize an ungrounded answer.
                         </p>
                       </div>
                     </div>
                   )}
 
                   {/* Main Answer */}
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
+                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--ink)]">
                     {payload.answer}
                   </div>
 
                   {/* Voice Audio Player + Spoken Citations */}
                   {entry.voice && (
-                    <div className="space-y-2.5 rounded-lg border border-slate-800 bg-[#0b0f17] p-3.5">
+                    <div className="space-y-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3.5">
                       <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]">
                           <Volume2 className="h-3.5 w-3.5" />
                           16 kHz Mono WAV Output
                         </span>
-                        <span className="font-mono text-[10px] text-slate-500">
+                        <span className="font-mono text-[10px] text-[var(--muted)]">
                           stt: {entry.voice.stt_provider ?? "transcript"}
                         </span>
                       </div>
@@ -346,7 +358,7 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                         />
                       )}
                       {entry.voice.spoken_answer && (
-                        <p className="text-xs italic text-slate-400">
+                        <p className="text-xs italic text-[var(--muted)]">
                           Spoken: &ldquo;{entry.voice.spoken_answer}&rdquo;
                         </p>
                       )}
@@ -356,8 +368,8 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                   {/* Deep Research: Decomposed Sub-Questions & Unanswered Gaps */}
                   {entry.research && (
                     <div className="grid gap-3 md:grid-cols-2">
-                      <div className="rounded-lg border border-slate-800 bg-[#0b0f17] p-3">
-                        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      <div className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3">
+                        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
                           Sub-Questions ({entry.research.subquestions.length})
                         </h3>
                         <ul className="space-y-2">
@@ -368,17 +380,17 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                             >
                               <div className="flex items-start gap-2">
                                 {sq.status === "answered" ? (
-                                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" />
                                 ) : (
-                                  <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                                  <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warning)]" />
                                 )}
-                                <span className="text-slate-300">{sq.question}</span>
+                                <span className="text-[var(--ink-2)]">{sq.question}</span>
                               </div>
                               <span
                                 className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] ${
                                   sq.status === "answered"
-                                    ? "bg-emerald-500/10 text-emerald-300"
-                                    : "bg-amber-500/10 text-amber-300"
+                                    ? "bg-[var(--success-soft)] text-[var(--success)]"
+                                    : "bg-amber-500/10 text-[var(--warning)]"
                                 }`}
                               >
                                 {sq.status}
@@ -388,21 +400,21 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                         </ul>
                       </div>
 
-                      <div className="rounded-lg border border-slate-800 bg-[#0b0f17] p-3">
-                        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400/90">
+                      <div className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3">
+                        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--warning)]">
                           Unanswered Gaps ({entry.research.gaps.length})
                         </h3>
                         {entry.research.gaps.length > 0 ? (
-                          <ul className="space-y-1.5 text-xs text-amber-200/90">
+                          <ul className="space-y-1.5 text-xs text-[var(--warning)]">
                             {entry.research.gaps.map((g, i) => (
                               <li key={i} className="flex items-start gap-1.5">
-                                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warning)]" />
                                 <span>{g}</span>
                               </li>
                             ))}
                           </ul>
                         ) : (
-                          <p className="text-xs text-emerald-400/80">
+                          <p className="text-xs font-medium text-[var(--success)]">
                             All sub-questions backed by policy evidence.
                           </p>
                         )}
@@ -412,9 +424,9 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
 
                   {/* Clickable Citations */}
                   {citations.length > 0 && (
-                    <div className="space-y-2 border-t border-slate-800/80 pt-3">
+                    <div className="space-y-2 border-t border-[var(--line)] pt-3">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="mr-1 text-[11px] font-medium text-slate-500">
+                        <span className="mr-1 text-[11px] font-medium text-[var(--muted)]">
                           Citations:
                         </span>
                         {citations.map((c, j) => (
@@ -430,19 +442,19 @@ export function CopilotView({ activePack, onTraceCaptured }: CopilotViewProps) {
                         ))}
                       </div>
                       {activeCit && (
-                        <div className="rounded-lg border border-emerald-500/25 bg-[#0b0f17] p-3 text-xs">
+                        <div className="rounded-lg border border-[var(--accent-line)] bg-[var(--surface-2)] p-3 text-xs">
                           <div className="mb-1 flex items-center justify-between font-mono text-[11px]">
-                            <span className="font-medium text-emerald-300">
+                            <span className="font-medium text-[var(--accent)]">
                               [{activeIdx! + 1}] {activeCit.source}
                             </span>
-                            <span className="text-slate-500">
+                            <span className="text-[var(--muted)]">
                               chunk: {activeCit.chunk_id}
                               {typeof activeCit.cosine === "number"
                                 ? ` · cosine ${activeCit.cosine.toFixed(4)}`
                                 : ""}
                             </span>
                           </div>
-                          <p className="leading-relaxed text-slate-300">
+                          <p className="leading-relaxed text-[var(--ink-2)]">
                             {activeCit.snippet}
                           </p>
                         </div>

@@ -38,7 +38,7 @@ from app.tools import (
 from app.tracing import start_span
 
 _RESEARCH_SYSTEM = (
-    "You are Inaor Research Assistant. Synthesize a concise, multi-part answer "
+    "You are Inorah Research Assistant. Synthesize a concise, multi-part answer "
     "strictly from the numbered sources provided. Cite every factual claim "
     "with [1], [2]. Do not invent facts for any topic absent from the sources."
 )

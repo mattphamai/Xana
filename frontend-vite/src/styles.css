@@ -1,33 +1,202 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* Inorah — Swiss Architectural Enterprise Command.
+   Gallery Alabaster light (default) / Obsidian Graphite dark (.dark on <html>).
+   Flat surfaces, 1px hairlines, cobalt accent, semantic status colors only. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --canvas: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #f1f4f8;
+  --rail: #ffffff;
+  --line: #e2e6ee;
+  --line-strong: #c6cfdd;
+  --ink: #0b1220;
+  --ink-2: #2e3a4e;
+  --muted: #5b6476;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-line: rgba(29, 78, 216, 0.38);
+  --accent-ring: rgba(29, 78, 216, 0.28);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.1);
+  --success-line: rgba(5, 150, 105, 0.36);
+  --warning: #b45309;
+  --warning-soft: rgba(217, 119, 6, 0.12);
+  --warning-line: rgba(217, 119, 6, 0.42);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.08);
+  --danger-line: rgba(225, 29, 72, 0.36);
+  --scrim: rgba(11, 18, 32, 0.52);
 }
 
+html.dark {
+  color-scheme: dark;
+  --canvas: #0e1116;
+  --surface: #161b22;
+  --surface-2: #10141b;
+  --rail: #12161d;
+  --line: #262d38;
+  --line-strong: #3a4452;
+  --ink: #e6eaf2;
+  --ink-2: #c3cad6;
+  --muted: #8b95a7;
+  --accent: #5b8def;
+  --accent-hover: #7aa5f5;
+  --accent-soft: rgba(91, 141, 239, 0.14);
+  --accent-line: rgba(91, 141, 239, 0.45);
+  --accent-ring: rgba(91, 141, 239, 0.35);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.12);
+  --success-line: rgba(52, 211, 153, 0.4);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --warning-line: rgba(251, 191, 36, 0.42);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.12);
+  --danger-line: rgba(251, 113, 133, 0.42);
+  --scrim: rgba(0, 0, 0, 0.68);
+}
+
+html,
 body {
-  background-color: #0b0f17;
-  color: #e2e8f0;
+  background-color: var(--canvas);
+  color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle crisp scrollbars for dark slate panes */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.011em;
+}
+
+/* Flat institutional surfaces (class names kept from prior pass) */
+.inorah-glass {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.inorah-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.inorah-card:hover {
+  border-color: var(--line-strong);
+}
+
+.inorah-elevated {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px -12px rgba(11, 18, 32, 0.22);
+}
+
+/* Uppercase micro-label for section eyebrows */
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  animation: inorah-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes inorah-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Click clarity: pointer on controls, cobalt keyboard focus everywhere */
+button,
+a,
+label,
+select,
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* Safe-area spacing for iOS Dynamic Island / home bar and Android gestures */
+.safe-top {
+  padding-top: max(0.6rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+}
+
+.tabular-nums,
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle crisp scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--line-strong);
   border-radius: 3px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

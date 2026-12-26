@@ -2,7 +2,7 @@
 
 `python -m evals.run --save` drops the run's full payload (averages +
 per-item rows) here: one JSON file per run under `evals/history/`
-(override with INAOR_EVAL_DIR). The API reads the same store back:
+(override with INORAH_EVAL_DIR). The API reads the same store back:
 
     GET /evals             run summaries, newest first
     GET /evals/{run_id}    one run's full payload, items included
@@ -74,7 +74,7 @@ class EvalRunStore:
 
     @classmethod
     def from_env(cls) -> "EvalRunStore":
-        return cls(os.environ.get("INAOR_EVAL_DIR") or DEFAULT_DIR)
+        return cls(os.environ.get("INORAH_EVAL_DIR") or DEFAULT_DIR)
 
     def save(self, payload: dict) -> str:
         self.directory.mkdir(parents=True, exist_ok=True)
@@ -182,7 +182,7 @@ def render_dashboard(summaries: list[dict], latest: dict | None) -> str:
     return f"""<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8">
-<title>Inaor — eval review</title>
+<title>Inorah — eval review</title>
 <style>
  body {{ font-family: system-ui, sans-serif; margin: 2rem; background: #0b0f17; color: #e5e7eb; }}
  table {{ border-collapse: collapse; width: 100%; }}
@@ -192,7 +192,7 @@ def render_dashboard(summaries: list[dict], latest: dict | None) -> str:
  li {{ margin-bottom: 0.8rem; }}
 </style></head>
 <body>
-<h1>Inaor — eval review</h1>
+<h1>Inorah — eval review</h1>
 <p>Every saved run of the eval harness, newest first. The gate is the
 CI regression gate: recall@5 and MRR must stay at or above the
 thresholds in evals/run.py.</p>
